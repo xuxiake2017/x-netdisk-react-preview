@@ -11,6 +11,7 @@ import {
     GetVideoList,
     GetAudioList,
     GetDocumentList,
+    GetFileMediaInfo,
     MkDir,
     DeleteFile
 } from "../api/file";
@@ -212,12 +213,22 @@ const Home = () => {
             history.push(buildDirUrl([...pathStore, {parentId: file.id, fileRealName: file.fileName}]))
         }
         if (file.fileType === FILE_TYPE.FILE_TYPE_OF_PIC) {
-            dispatch(openImagePreviewPopover([
-                {
-                    src: file.thumbnailUrl,
-                    intro: file.fileName
-                }
-            ]))
+            GetFileMediaInfo({ fileKey: file.key }).then(res => {
+                dispatch(openImagePreviewPopover([
+                    {
+                        src: res.data.fileOrigin.previewUrl || file.thumbnailUrl,
+                        intro: file.fileName
+                    }
+                ]))
+            }).catch(() => {
+                // 详情请求失败时仍允许使用列表缩略图预览。
+                dispatch(openImagePreviewPopover([
+                    {
+                        src: file.thumbnailUrl,
+                        intro: file.fileName
+                    }
+                ]))
+            })
         }
         if (file.fileType === FILE_TYPE.FILE_TYPE_OF_VIDEO
             || file.fileType === FILE_TYPE.FILE_TYPE_OF_MUSIC
