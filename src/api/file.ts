@@ -60,6 +60,7 @@ export interface FileMediaItem {
     thumbnailUrl?: string
     musicPoster?: string
     musicArtist?: string
+    gpsLocation?: string
 }
 
 // /file/getFileMediaInfo 返回值（FileShowMedia）
